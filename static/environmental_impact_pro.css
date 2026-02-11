@@ -1,0 +1,130 @@
+/* Environmental Impact Section - Professional Animated Styles */
+.environmental-impact-section {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(120deg, #e0ffe6 0%, #f5fff9 100%);
+    padding: 2.5rem 0 2rem 0;
+    border-radius: 1.5rem;
+    margin-bottom: 2.5rem;
+}
+#environmental-impact-bg {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+.particle {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.13;
+    background: linear-gradient(135deg, #a8ff78 0%, #78ffd6 100%);
+    animation: floatParticle 14s linear infinite;
+}
+@keyframes floatParticle {
+    0% { transform: translateY(0) scale(1); opacity: 0.13; }
+    50% { opacity: 0.22; }
+    100% { transform: translateY(-80px) scale(1.12); opacity: 0.10; }
+}
+.impact-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 2.2rem;
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    z-index: 1;
+}
+.impact-card {
+    background: rgba(255,255,255,0.18);
+    border-radius: 1.5rem;
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.10);
+    backdrop-filter: blur(8px) saturate(120%);
+    -webkit-backdrop-filter: blur(8px) saturate(120%);
+    border: 1px solid rgba(255,255,255,0.24);
+    min-width: 220px;
+    max-width: 320px;
+    padding: 2.2rem 1.5rem 1.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+    cursor: pointer;
+}
+.impact-card:hover {
+    transform: translateY(-10px) scale(1.03);
+    box-shadow: 0 16px 40px 0 rgba(56, 255, 139, 0.18), 0 0 16px 2px #b6f5c6;
+}
+.impact-card.co2 {
+    background: linear-gradient(135deg, #a8ff78 0%, #78ffd6 100%);
+    color: #1b3a1b;
+    border: 1.5px solid #b6f5c6;
+    box-shadow: 0 8px 32px 0 rgba(56, 255, 139, 0.22), 0 0 24px 2px #a8ff78;
+    animation: co2Pulse 3.5s infinite;
+}
+@keyframes co2Pulse {
+    0%, 100% { box-shadow: 0 8px 32px 0 rgba(56,255,139,0.22), 0 0 24px 2px #a8ff78; }
+    50% { box-shadow: 0 16px 48px 0 rgba(56,255,139,0.32), 0 0 36px 4px #78ffd6; }
+}
+.live-badge {
+    position: absolute;
+    top: 1.1rem;
+    right: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: #1b3a1b;
+    background: rgba(255,255,255,0.85);
+    border-radius: 1em;
+    padding: 0.18em 0.7em 0.18em 0.4em;
+    box-shadow: 0 2px 8px 0 rgba(56,255,139,0.10);
+    z-index: 2;
+}
+.live-dot {
+    width: 0.7em;
+    height: 0.7em;
+    border-radius: 50%;
+    background: #1ed760;
+    box-shadow: 0 0 8px 2px #1ed760;
+    animation: liveBlink 1.2s infinite;
+}
+@keyframes liveBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+.impact-icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.7rem;
+    filter: drop-shadow(0 2px 8px rgba(60,180,60,0.08));
+}
+.impact-label {
+    font-size: 1.1rem;
+    color: #2e4d2e;
+    margin-top: 0.5rem;
+    letter-spacing: 0.01em;
+    font-weight: 500;
+    text-align: center;
+}
+.impact-value {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #1b3a1b;
+    margin-bottom: 0.2rem;
+    min-height: 2.5rem;
+}
+@media (max-width: 900px) {
+    .impact-cards {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    .impact-card {
+        min-width: 180px;
+        max-width: 98vw;
+        padding: 1.5rem 1rem 1rem 1rem;
+    }
+}

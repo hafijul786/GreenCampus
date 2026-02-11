@@ -1,0 +1,97 @@
+/* Environmental Impact Section Background Animation */
+#environmental-impact-bg {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.particle {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.18;
+    background: linear-gradient(135deg, #a8ff78 0%, #78ffd6 100%);
+    animation: floatParticle 8s linear infinite;
+}
+
+@keyframes floatParticle {
+    0% { transform: translateY(0) scale(1); opacity: 0.18; }
+    50% { opacity: 0.32; }
+    100% { transform: translateY(-60px) scale(1.12); opacity: 0.10; }
+}
+
+/* Gradient wave background */
+.environmental-impact-section {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(120deg, #e0ffe6 0%, #f5fff9 100%);
+}
+
+.environmental-impact-section h2 {
+    font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    color: #1b3a1b;
+    margin-bottom: 1.2rem;
+    text-align: center;
+}
+
+.impact-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 2.2rem;
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    z-index: 1;
+}
+
+.impact-card {
+    font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
+    letter-spacing: 0.01em;
+    padding: 2.2rem 1.5rem 1.5rem 1.5rem;
+}
+
+.impact-label {
+    font-size: 1.08rem;
+    color: #2e4d2e;
+    font-weight: 600;
+    margin-top: 0.5rem;
+    text-align: center;
+    letter-spacing: 0.01em;
+}
+
+.impact-value {
+    font-size: 2.3rem;
+    font-weight: 800;
+    color: #1b3a1b;
+    margin-bottom: 0.2rem;
+    min-height: 2.5rem;
+    font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
+    letter-spacing: 0.01em;
+}
+
+.carbon-note {
+    font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
+    font-size: 1.02rem;
+    color: #3a5c3a;
+    margin-top: 1.5rem;
+    text-align: center;
+    opacity: 0.85;
+}
+
+@media (max-width: 900px) {
+    .impact-cards {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    .impact-card {
+        min-width: 180px;
+        max-width: 98vw;
+        padding: 1.5rem 1rem 1rem 1rem;
+    }
+}

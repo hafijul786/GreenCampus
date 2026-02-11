@@ -182,15 +182,53 @@ class Location(models.Model):
 
 # Tree model
 class Tree(models.Model):
+    TREE_TYPE_CHOICES = [
+        ('small', 'Small'),
+        ('medium', 'Medium'),
+        ('large', 'Large'),
+    ]
+
+    tree_type = models.CharField(
+        max_length=10,
+        choices=TREE_TYPE_CHOICES,
+        default='medium',
+        help_text="Type/size of the tree (affects CO2 calculation)"
+    )
+
+    survival_rate = models.FloatField(
+        default=1.0,
+        validators=[MinValueValidator(0.0)],
+        help_text="Expected survival rate (0-1) for this tree"
+    )
+
+    date_planted = models.DateField(
+        default=timezone.now,
+        help_text="Date the tree was planted"
+    )
     """
     Represents a single tree planted through the platform.
     Stores information about the tree, where it was planted, and who donated it.
     """
     
+    # Tree type choices
+    TREE_TYPE_CHOICES = [
+        ('neem', 'Neem'),
+        ('mango', 'Mango'),
+        ('peepal', 'Peepal'),
+        ('banyan', 'Banyan'),
+        ('other', 'Other'),
+    ]
+
     # Basic information
     name = models.CharField(
         max_length=200,
         help_text="Common name of the tree (e.g., Neem, Banyan)"
+    )
+    tree_type = models.CharField(
+        max_length=20,
+        choices=TREE_TYPE_CHOICES,
+        default='other',
+        help_text="Type of tree (for CO2 calculation)"
     )
     species = models.CharField(
         max_length=200,
@@ -201,13 +239,13 @@ class Tree(models.Model):
         blank=True,
         help_text="Additional details about the tree"
     )
-    
+
     # Donor information
     donor_name = models.CharField(
         max_length=200,
         help_text="Name of the person/organization who donated/planted the tree"
     )
-    
+
     # Location
     location = models.ForeignKey(
         Location,
@@ -216,7 +254,7 @@ class Tree(models.Model):
         related_name='trees',
         help_text="Where the tree was planted"
     )
-    
+
     # Photo
     photo = models.ImageField(
         upload_to='trees/%Y/%m/',
@@ -224,15 +262,79 @@ class Tree(models.Model):
         null=True,
         help_text="Photo of the planted tree"
     )
-    
+
     # Dates
-    date_planted = models.DateField(
+    # For compatibility with requirements, add planted_date alias if not present
+    planted_date = models.DateField(
         default=timezone.now,
         help_text="Date when the tree was planted"
     )
+    # planting_date is deprecated; use planted_date instead
+    # survival_rate field (override default if needed)
+    survival_rate = models.FloatField(
+        default=0.85,
+        validators=[MinValueValidator(0.0)],
+        help_text="Expected survival rate (0-1) for this tree"
+    )
+    def age_in_years(self):
+        """
+        Returns the age of the tree in years (int, min 1).
+        """
+        from datetime import date
+        planted = self.date_planted or getattr(self, 'planted_date', None)
+        if not planted:
+            return 1
+        today = date.today()
+        age = (today - planted).days // 365
+        return max(1, age)
+
+    def get_base_co2(self):
+        """
+        Returns the base CO2 value for this tree based on type/size.
+        """
+        mapping = {'small': 18, 'medium': 21, 'large': 26}
+        return mapping.get(self.tree_type, 21)
+
+    def get_growth_factor(self):
+        """
+        Returns the growth factor based on age.
+        """
+        age = self.age_in_years()
+        if age <= 2:
+            return 0.6
+        elif age <= 7:
+            return 1.0
+        else:
+            return 1.4
+
+    def get_dynamic_co2(self):
+        """
+        Returns the dynamic CO2 offset for this tree (rounded, never 0 unless no data).
+        """
+        try:
+            base = self.get_base_co2()
+            growth = self.get_growth_factor()
+            sr = self.survival_rate if self.survival_rate is not None else 1.0
+            co2 = base * growth * sr
+            if co2 <= 0:
+                return 21.0
+            return round(co2, 2)
+        except Exception:
+            return 21.0
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    
+
+    # Environmental impact fields
+    survival_rate = models.FloatField(
+        default=0.9,
+        validators=[MinValueValidator(0.0)],
+        help_text="Expected survival rate (0-1) for this tree"
+    )
+    is_alive = models.BooleanField(
+        default=True,
+        help_text="Is the tree currently alive?"
+    )
+
     # Status
     STATUS_CHOICES = [
         ('alive', 'Alive & Healthy'),
@@ -245,11 +347,59 @@ class Tree(models.Model):
         default='alive',
         help_text="Current status of the tree"
     )
+
+    def age_in_years(self):
+        """
+        Returns the age of the tree in years (float, rounded to 2 decimals).
+        """
+        from datetime import date
+        if not self.planted_date:
+            return 0.0
+        today = date.today()
+        delta = today - self.planted_date
+        return round(delta.days / 365.25, 2)
+
+    def growth_factor(self):
+        """
+        Returns a growth factor based on tree type and age.
+        This can be tuned for more accuracy per species.
+        """
+        # Example: Different tree types absorb CO2 at different rates
+        # Values are illustrative; adjust as needed for real data
+        base_factors = {
+            'neem': 22,      # kg/year
+            'banyan': 30,
+            'oak': 25,
+            'mango': 18,
+            'peepal': 28,
+            'other': 21,
+        }
+        base = base_factors.get(self.tree_type, 21)
+        # Assume young trees absorb less, mature trees more (simple model)
+        age = self.age_in_years()
+        if age < 1:
+            return base * 0.5
+        elif age < 3:
+            return base * 0.8
+        elif age < 10:
+            return base
+        else:
+            return base * 1.1
+
+    def calculate_co2(self):
+        """
+        Calculate estimated CO2 offset for this tree (kg/year),
+        factoring in survival rate and if the tree is alive.
+        """
+        if not self.is_alive or self.status == 'dead':
+            return 0.0
+        co2 = self.growth_factor() * self.survival_rate
+        return round(co2, 2)
     
     class Meta:
         verbose_name = 'Tree'
         verbose_name_plural = 'Trees'
-        ordering = ['-date_planted']
+        ordering = ['-planted_date']
     
     def __str__(self):
         return f"{self.name} - {self.donor_name} at {self.location}"

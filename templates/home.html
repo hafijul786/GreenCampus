@@ -40,34 +40,92 @@
         </div>
     </div>
 
-    <!-- Carbon Offset Section -->
-    <div class="carbon-offset-section">
-        <div class="carbon-offset-card">
-            <div class="carbon-icon">🌍</div>
-            <h2>Environmental Impact</h2>
-            
-            <div class="carbon-metrics">
-                <div class="metric">
-                    <div class="metric-value">{{ carbon_offset.total_trees }}</div>
-                    <div class="metric-label">Trees Contributing</div>
-                </div>
-                
-                <div class="metric">
-                    <div class="metric-value metric-highlight">{{ carbon_offset.formatted_kg }}</div>
-                    <div class="metric-label">CO₂ Offset Per Year</div>
-                </div>
-                
-                <div class="metric">
-                    <div class="metric-value metric-highlight">{{ carbon_offset.formatted_tons }}</div>
-                    <div class="metric-label">Metric Tons Annually</div>
-                </div>
+    <!-- Environmental Impact Section (Professional Animated) -->
+    <section class="environmental-impact-section" id="environmental-impact">
+        <div id="environmental-impact-bg"></div>
+        <h2>Environmental Impact</h2>
+        <div class="impact-cards">
+            <div class="impact-card">
+                <div class="impact-icon">🌱</div>
+                <div class="impact-value" id="impact-trees">0</div>
+                <div class="impact-label">Total Trees</div>
             </div>
-            
-            <p class="carbon-note">
-                💡 Based on industry-standard estimates of 21 kg CO₂ absorption per tree per year
-            </p>
+            <div class="impact-card">
+                <div class="impact-icon">📍</div>
+                <div class="impact-value" id="impact-locations">0</div>
+                <div class="impact-label">Locations</div>
+            </div>
+            <div class="impact-card co2">
+                <span class="live-badge"><span class="live-dot"></span>Live Calculation</span>
+                <div class="impact-icon">🌍</div>
+                <div class="impact-value" id="impact-co2">0</div>
+                <div class="impact-label">Dynamic CO₂ Offset (kg/year)</div>
+            </div>
         </div>
-    </div>
+        <p class="carbon-note">Real-time CO₂ absorption calculated based on tree type, age, and growth stage.</p>
+    </section>
+
+    <script>
+    // Helper: Animate number when element is visible
+    function animateCountUp(id, end, duration=1600) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        let start = 0;
+        const range = end - start;
+        const minTimer = 30;
+        let stepTime = Math.abs(Math.floor(duration / range));
+        stepTime = Math.max(stepTime, minTimer);
+        let startTime = null;
+        function step(timestamp) {
+            if (!startTime) startTime = timestamp;
+            const progress = Math.min((timestamp - startTime) / duration, 1);
+            const value = Math.floor(progress * range + start);
+            el.textContent = value.toLocaleString();
+            if (progress < 1) {
+                window.requestAnimationFrame(step);
+            } else {
+                el.textContent = end.toLocaleString();
+            }
+        }
+        window.requestAnimationFrame(step);
+    }
+    // Animate when section is visible
+    function animateOnVisible() {
+        const section = document.getElementById('environmental-impact');
+        if (!section) return;
+        let animated = false;
+        function onScroll() {
+            const rect = section.getBoundingClientRect();
+            if (!animated && rect.top < window.innerHeight - 80) {
+                animateCountUp('impact-trees', {{ total_trees|default:0 }});
+                animateCountUp('impact-locations', {{ total_locations|default:0 }});
+                animateCountUp('impact-co2', {{ total_dynamic_co2|floatformat:0|default:0 }});
+                animated = true;
+                window.removeEventListener('scroll', onScroll);
+            }
+        }
+        window.addEventListener('scroll', onScroll);
+        onScroll();
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+        animateOnVisible();
+        // Floating particles background
+        const bg = document.getElementById('environmental-impact-bg');
+        if (bg) {
+            for (let i = 0; i < 16; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const size = Math.random() * 32 + 18;
+                p.style.width = p.style.height = size + 'px';
+                p.style.left = Math.random() * 98 + '%';
+                p.style.bottom = Math.random() * 60 + '%';
+                p.style.animationDuration = (10 + Math.random() * 8) + 's';
+                p.style.background = 'linear-gradient(135deg, #a8ff78 0%, #78ffd6 100%)';
+                bg.appendChild(p);
+            }
+        }
+    });
+    </script>
 
     <!-- Features Section -->
     <div class="features-section">
@@ -449,113 +507,6 @@
 .why-donate-content p {
     margin: 0;
     letter-spacing: 0.3px;
-}
-
-/* Carbon Offset Section - Enterprise Professional */
-.carbon-offset-section {
-    background: linear-gradient(180deg, rgba(79, 172, 254, 0.03) 0%, rgba(16, 185, 129, 0.02) 100%);
-    padding: 60px 20px;
-    margin: 80px 0;
-    border-radius: 0;
-    display: flex;
-    justify-content: center;
-}
-
-.carbon-offset-card {
-    background: white;
-    border-radius: 16px;
-    padding: 50px 60px;
-    max-width: 1100px;
-    width: 100%;
-    box-shadow: 0 4px 20px rgba(31, 80, 56, 0.08);
-    text-align: center;
-    border: 1px solid #d4e8dc;
-    position: relative;
-    overflow: hidden;
-}
-
-.carbon-offset-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, #4a7c59 0%, #10b981 50%, #4a7c59 100%);
-}
-
-.carbon-icon {
-    font-size: 2.8em;
-    margin-bottom: 20px;
-    display: block;
-    opacity: 0.95;
-}
-
-.carbon-offset-card h2 {
-    font-size: 1.8em;
-    color: #1f5038;
-    margin-bottom: 35px;
-    font-weight: 700;
-    letter-spacing: -0.4px;
-}
-
-.carbon-metrics {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 30px;
-    margin-bottom: 30px;
-}
-
-.metric {
-    padding: 28px 20px;
-    background: linear-gradient(135deg, #f9faf9 0%, #f5f8f5 100%);
-    border-radius: 12px;
-    border: 1px solid #e8eee8;
-    border-left: 4px solid #4a7c59;
-    transition: all 0.3s ease;
-}
-
-.metric:hover {
-    box-shadow: 0 3px 12px rgba(74, 124, 89, 0.1);
-    border-color: #d4e8dc;
-}
-
-.metric-value {
-    font-size: 1.7em;
-    font-weight: 700;
-    color: #1f5038;
-    margin-bottom: 8px;
-}
-
-.metric-highlight {
-    color: #10b981;
-    font-weight: 700;
-}
-
-.metric-label {
-    font-size: 0.85em;
-    color: #6b7a6b;
-    font-weight: 500;
-    letter-spacing: 0.3px;
-    line-height: 1.4;
-}
-
-.carbon-note {
-    font-size: 0.85em;
-    color: #5a6a5a;
-    line-height: 1.6;
-    margin: 0;
-    padding: 16px 20px;
-    background: linear-gradient(135deg, #f0f9f6 0%, #f5f8f5 100%);
-    border-radius: 10px;
-    border-left: 3px solid #10b981;
-}
-
-/* Medium screens - optimize 3-column layout */
-@media (max-width: 1024px) {
-    .carbon-metrics {
-        grid-template-columns: repeat(2, 1fr);
-    }
 }
 
 /* Responsive Design */

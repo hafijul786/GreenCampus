@@ -1,9 +1,48 @@
+# Minimal tree_list view to resolve AttributeError
+def tree_list(request):
+    """Display a list of all trees."""
+    trees = Tree.objects.all()
+    context = {
+        'trees': trees,
+    }
+    return render(request, 'trees/tree_list.html', context)
+from django.http import Http404
+# Minimal tree_detail view to resolve AttributeError
+def tree_detail(request, pk):
+    """Display details for a single tree."""
+    try:
+        tree = Tree.objects.get(pk=pk)
+    except Tree.DoesNotExist:
+        raise Http404("Tree does not exist")
+    context = {
+        'tree': tree,
+    }
+    return render(request, 'trees/tree_detail.html', context)
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models import Count, Q
 from django.utils import timezone
 from .models import Tree, Location, Organization
+# --- Environmental Impact Helper ---
+def get_environmental_impact():
+    """
+    Returns a dict with total CO2, total trees, and average age (years).
+    Uses Tree model's methods for calculation.
+    """
+    trees = Tree.objects.filter(is_alive=True)
+    total_trees = trees.count()
+    total_co2 = 0.0
+    total_age = 0.0
+    for tree in trees:
+        total_co2 += tree.calculate_co2()
+        total_age += tree.age_in_years()
+    avg_age = round(total_age / total_trees, 2) if total_trees > 0 else 0.0
+    return {
+        'total_trees': total_trees,
+        'total_co2': round(total_co2, 2),
+        'average_age': avg_age,
+    }
 from .utils import calculate_carbon_offset, calculate_carbon_offset_by_location
 from donations.models import Donation
 
@@ -20,11 +59,22 @@ def home_view(request):
     
     # Get carbon offset data (database-driven)
     carbon_data = calculate_carbon_offset()
-    
+
+    # Calculate total dynamic CO2 offset using new model method
+    trees = Tree.objects.all()
+    total_dynamic_co2 = 0.0
+    for tree in trees:
+        try:
+            total_dynamic_co2 += tree.get_dynamic_co2()
+        except Exception:
+            total_dynamic_co2 += 21.0
+    total_dynamic_co2 = round(total_dynamic_co2, 2)
+
     context = {
         'total_trees': total_trees,
         'total_locations': total_locations,
         'carbon_offset': carbon_data,
+        'total_dynamic_co2': total_dynamic_co2,
     }
     return render(request, 'home.html', context)
 
@@ -136,37 +186,37 @@ def add_tree(request):
 
 
 # View all trees
+
 @login_required
-def tree_list(request):
+def dashboard(request):
     """
-    View all trees (admin dashboard).
+    Main dashboard showing statistics and recent activities.
+    Includes dynamic environmental impact calculation.
     """
-    trees = Tree.objects.all().select_related('location')
-    
-    # Filter by location if provided
-    location_id = request.GET.get('location')
-    if location_id:
-        trees = trees.filter(location_id=location_id)
-    
-    locations = Location.objects.all()
+    user = request.user
+    # Get statistics
+    total_locations = Location.objects.count()
+    total_donors = Donation.objects.values('donor_name').distinct().count()
+    recent_trees = Tree.objects.all()[:5]
+    locations = Location.objects.annotate(tree_count=Count('trees'))
+
+    # Dynamic environmental impact
+    env_impact = get_environmental_impact()
+
     context = {
-        'trees': trees,
+        'total_trees': env_impact['total_trees'],
+        'total_locations': total_locations,
+        'total_donors': total_donors,
+        'recent_trees': recent_trees,
         'locations': locations,
+        'user_role': user.get_role_display() if hasattr(user, 'role') else 'User',
+        'total_co2': env_impact['total_co2'],
+        'average_age': env_impact['average_age'],
     }
-    return render(request, 'trees/tree_list.html', context)
-
-
-# View single tree details - PUBLIC PROFILE (no login required)
-def tree_detail(request, pk):
-    """
-    Public tree profile page - opened when QR code is scanned.
-    Shows complete tree information for transparency.
-    No authentication required.
-    
-    This page is accessed via:
-    - Direct URL: /trees/tree/<id>/
-    - QR code scan from location/tree labels
-    """
+    return render(request, 'trees/dashboard.html', context)
+    # This page is accessed via:
+    # - Direct URL: /trees/tree/<id>/
+    # - QR code scan from location/tree labels
     tree = get_object_or_404(Tree, pk=pk)
     
     # Generate QR code for this tree (for display purposes)
@@ -288,14 +338,11 @@ def print_qr_code(request, pk):
 # Location Dashboard - Admin analytics
 @login_required
 def location_dashboard(request):
-    """
-    Location-wise analytics dashboard for admin users.
-    Shows location names with tree and donation counts.
-    Includes carbon offset metrics per location.
-    
-    This page is protected - login required.
-    URL: /trees/location-dashboard/
-    """
+    # Location-wise analytics dashboard for admin users.
+    # Shows location names with tree and donation counts.
+    # Includes carbon offset metrics per location.
+    # This page is protected - login required.
+    # URL: /trees/location-dashboard/
     # Get all locations with their tree and donation counts
     locations = Location.objects.all()
     

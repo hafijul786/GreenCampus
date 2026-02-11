@@ -22,8 +22,8 @@ class LocationAdmin(admin.ModelAdmin):
 @admin.register(Tree)
 class TreeAdmin(admin.ModelAdmin):
     """Admin interface for Tree"""
-    list_display = ('name', 'donor_name', 'location', 'date_planted', 'status')
-    list_filter = ('status', 'location', 'date_planted')
+    list_display = ('name', 'donor_name', 'location', 'planted_date', 'status')
+    list_filter = ('status', 'location', 'planted_date')
     search_fields = ('name', 'donor_name', 'species')
     readonly_fields = ('created_at', 'updated_at')
     fieldsets = (
@@ -37,6 +37,6 @@ class TreeAdmin(admin.ModelAdmin):
             'fields': ('location',)
         }),
         ('Status & Dates', {
-            'fields': ('status', 'date_planted', 'created_at', 'updated_at')
+            'fields': ('status', 'planted_date', 'created_at', 'updated_at')
         }),
     )

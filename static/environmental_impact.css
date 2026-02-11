@@ -1,0 +1,88 @@
+/* Environmental Impact Section Styles */
+.environmental-impact-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 320px;
+    margin: 2rem 0 3rem 0;
+    animation: fadeInImpact 1.2s cubic-bezier(0.4,0,0.2,1);
+}
+
+.impact-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    justify-content: center;
+    width: 100%;
+    margin-top: 1.5rem;
+}
+
+.impact-card {
+    background: rgba(255,255,255,0.18);
+    border-radius: 1.5rem;
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.18);
+    backdrop-filter: blur(8px) saturate(120%);
+    -webkit-backdrop-filter: blur(8px) saturate(120%);
+    border: 1px solid rgba(255,255,255,0.24);
+    min-width: 220px;
+    max-width: 320px;
+    padding: 2.2rem 1.5rem 1.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.22s cubic-bezier(0.4,0,0.2,1), box-shadow 0.22s;
+    position: relative;
+}
+.impact-card:hover {
+    transform: translateY(-8px) scale(1.03);
+    box-shadow: 0 16px 40px 0 rgba(31, 38, 135, 0.22);
+}
+
+.impact-card.co2 {
+    background: linear-gradient(135deg, #a8ff78 0%, #78ffd6 100%);
+    color: #1b3a1b;
+    border: 1.5px solid #b6f5c6;
+    box-shadow: 0 8px 32px 0 rgba(56, 255, 139, 0.18);
+}
+
+.impact-icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.7rem;
+    filter: drop-shadow(0 2px 8px rgba(60,180,60,0.08));
+}
+
+.impact-label {
+    font-size: 1.1rem;
+    color: #2e4d2e;
+    margin-top: 0.5rem;
+    letter-spacing: 0.01em;
+    font-weight: 500;
+    text-align: center;
+}
+
+.impact-value {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #1b3a1b;
+    margin-bottom: 0.2rem;
+    min-height: 2.5rem;
+}
+
+@media (max-width: 900px) {
+    .impact-cards {
+        flex-direction: column;
+        align-items: center;
+        gap: 1.5rem;
+    }
+    .impact-card {
+        min-width: 180px;
+        max-width: 98vw;
+        padding: 1.5rem 1rem 1rem 1rem;
+    }
+}
+
+@keyframes fadeInImpact {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+}
